@@ -6,6 +6,8 @@ mod code_gen;
 
 mod write_mod_file;
 
+mod write_comp_hash_maps;
+
 fn main() {
 
     // 1. Define the location of your target Veryl hardware file

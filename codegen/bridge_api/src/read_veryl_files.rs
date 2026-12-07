@@ -1,9 +1,7 @@
 use std::fs;
 use std::path::Path;
+use veryl_analyzer::ir::Module;
 use veryl_parser::Parser;
-use veryl_parser::veryl_grammar_trait::Veryl;
-
-use crate::write_mod_file::write_mod_file;
 
 /**
  * A function that reads and translates all Veryl files of a given directory with a given output
@@ -44,7 +42,7 @@ pub fn read_veryl_files(source_dir: &Path, output_dir: &Path) -> anyhow::Result<
 
     veryl_files.sort();
 
-    let mut module_names: Vec<String> = Vec::new();
+    let mut modules: Vec<Module> = Vec::new();
 
     for file_path in veryl_files {
         println!("Reading file: {}", file_path.display());
@@ -61,7 +59,7 @@ pub fn read_veryl_files(source_dir: &Path, output_dir: &Path) -> anyhow::Result<
             Ok(parsed_output) => {
                 println!("Parsed {}", file_path.display());
                 
-                module_names.extend(crate::code_gen::generate_code(&parsed_output.veryl, &output_dir) 
+                modules.extend(crate::code_gen::generate_code(&parsed_output.veryl, &output_dir) 
                     .map_err(|error| {
                     //eprintln!("Could not generate code from {}: {error}", file_path.display());
                     anyhow::anyhow!("Could not generate code from {}: {error}", file_path.display())
@@ -74,7 +72,8 @@ pub fn read_veryl_files(source_dir: &Path, output_dir: &Path) -> anyhow::Result<
         }
     }
 
-    crate::write_mod_file::write_mod_file(&module_names, &output_dir)?;
+    crate::write_mod_file::write_mod_file(&modules, &output_dir)?;
+    crate::write_comp_hash_maps::write_comp_hash_maps(&modules, &output_dir)?;
 
     Ok(())
 }
@@ -111,7 +110,7 @@ fn read_veryl_file(file_path: &Path, output_dir: &Path) -> anyhow::Result<()> {
 mod test {
     use std::path::Path;
 
-use crate::read_veryl_files::read_veryl_files;
+    use crate::read_veryl_files::read_veryl_files;
 
     #[test]
     fn generates_rust_from_veryl_source() {

@@ -5,7 +5,7 @@ edition = "2021"
 
 [dependencies]
 # Points directly to the folder that your cargo-make task will pull down
-# syncrim = { path = "../syncrim" }
+syncrim = { path = "../../../syncrim", default-features = false, features = ["components"] }
 veryl-parser = "=0.22.0"
 veryl-analyzer = "=0.22.0"
 veryl-metadata = "=0.22.0"

@@ -4,13 +4,33 @@ use std::{fs::{self, File}, io::{self, BufWriter, Write}, path::{Path, PathBuf}}
 use veryl_analyzer::{ir::{Component, Ir, Module, VarKind::{self}}};
 
 mod get_ir;
-pub(crate) use get_ir::get_ir;
 
 mod struct_gen;
 mod dummy_gen;
 mod get_id_ports_gen;
 mod set_id_port_gen;
 mod impl_name_gen;
+
+pub fn generate_code(root_node: &veryl_grammar_trait::Veryl, output_path: impl AsRef<Path>) -> anyhow::Result<Vec<Module>> {
+    let ir = match get_ir::get_ir(root_node) {
+        Ok(ir) => ir,
+        Err(e) => {
+            eprintln!("❌ Error generating IR: {e}");
+            panic!("Failed to generate IR");
+        }
+    };
+
+    let modules = ir.components
+        .iter()
+        .filter_map(|component| match component {
+            Component::Module(module) => Some(module.clone()),
+            _ => None,
+        })
+        .collect();
+
+    CodeGenerator::new(ir, output_path).generate()?;
+    Ok(modules)
+}
 
 struct CodeGenerator {
     ir: Ir,
@@ -52,27 +72,6 @@ impl CodeGenerator {
 
         Ok(())
     }
-}
-
-pub fn generate_code(root_node: &veryl_grammar_trait::Veryl, output_path: impl AsRef<Path>) -> anyhow::Result<Vec<String>> {
-    let ir = match get_ir::get_ir(root_node) {
-        Ok(ir) => ir,
-        Err(e) => {
-            eprintln!("❌ Error generating IR: {e}");
-            panic!("Failed to generate IR");
-        }
-    };
-
-    let module_names = ir.components
-        .iter()
-        .filter_map(|component| match component {
-            Component::Module(module) => Some(module.name.to_string()),
-            _ => None,
-        })
-        .collect();
-
-    CodeGenerator::new(ir, output_path).generate()?;
-    Ok(module_names)
 }
 
 /**
@@ -124,8 +123,7 @@ fn write_module<W: Write>(writer: &mut W, module: &Module) -> io::Result<()> {
         generated_ports.push((port_name, field_type));
     }
     writeln!(writer, "")?;
-
-    // Skeleton: emit the component declaration and implementation here.
+    
     struct_gen::struct_gen(writer, &name, &generated_ports)?;
     writeln!(writer, "")?;
     writeln!(writer, "#[typetag::serde]")?;

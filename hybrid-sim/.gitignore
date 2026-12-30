@@ -1,1 +1,4 @@
 /target
+
+# Ignore generated files folder
+/generated_components/**/*.rs

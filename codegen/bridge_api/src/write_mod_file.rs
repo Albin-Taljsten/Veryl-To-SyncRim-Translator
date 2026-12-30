@@ -8,6 +8,7 @@ pub fn write_mod_file(modules: &Vec<Module>, output_dir: impl AsRef<Path>) -> st
 
     for module in modules {
         let name = module.name.to_string();
+        writeln!(writer, "#[path = \"{name}.rs\"]")?;
         writeln!(writer, "mod {name};")?;
     }
 

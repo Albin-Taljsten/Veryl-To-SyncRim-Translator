@@ -15,7 +15,7 @@ pub fn generate_code(root_node: &veryl_grammar_trait::Veryl, output_path: impl A
     let ir = match get_ir::get_ir(root_node) {
         Ok(ir) => ir,
         Err(e) => {
-            eprintln!("❌ Error generating IR: {e}");
+            eprintln!("Error generating IR: {e}");
             panic!("Failed to generate IR");
         }
     };
@@ -58,14 +58,6 @@ impl CodeGenerator {
                     write_module(&mut writer, module)?;
                     writer.flush()?;
                 }
-                Component::Interface(interface) => {
-                    let name = interface.name.to_string();
-                    let path = self.output_path.join(format!("{name}.rs"));
-                    let mut writer = BufWriter::new(File::create(path)?);
-
-                    // Write interface
-                    writer.flush()?;
-                }
                 _ => {}
             }
         }
@@ -82,8 +74,6 @@ impl CodeGenerator {
  */
 
 fn write_module<W: Write>(writer: &mut W, module: &Module) -> io::Result<()> {
-    let name = module.name.to_string();
-
     writer.write_all(
     b"#[cfg(feature = \"gui-egui\")]\n\
       use crate::common::EguiComponent;\n\
@@ -94,6 +84,7 @@ fn write_module<W: Write>(writer: &mut W, module: &Module) -> io::Result<()> {
       use std::{any::Any, cell::RefCell, collections::BTreeMap, convert::{Into, TryFrom}, ops::{Deref, Range}, rc::Rc};\n\n",
     )?;
 
+    let name = module.name.to_string();
     let mut generated_ports: Vec<(String, &'static str)> = Vec::new();
 
     for (path, var_id) in &module.ports {

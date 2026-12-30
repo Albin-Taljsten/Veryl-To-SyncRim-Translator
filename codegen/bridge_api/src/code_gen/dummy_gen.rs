@@ -16,7 +16,6 @@ pub(super) fn dummy_gen <W: Write>(writer: &mut W, module_name: &str, generated_
             writeln!(writer, "            {port_name}: dummy_input.clone(),")?;
         }
     }
-    writeln!(writer, "            scale: 1.0,")?;
     writeln!(writer, "        }}))")?;
     writeln!(writer, "    }}")?;
     Ok(())

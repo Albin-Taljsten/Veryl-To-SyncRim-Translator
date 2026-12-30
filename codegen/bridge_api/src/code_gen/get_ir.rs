@@ -10,13 +10,13 @@ use anyhow::{Result};
 pub fn get_ir(root_node: &veryl_grammar_trait::Veryl) -> Result<Ir> {
     
     // Analyzer configuration/project context.
-    let metadata = Metadata::create_default("test")?;
+    let metadata = Metadata::create_default("project")?;
     let analyzer = Analyzer::new(&metadata);
     let mut context = Context::default();
     let mut ir = Ir::default();
 
         let mut errors = Vec::new();
-    errors.extend(analyzer.analyze_pass1("my_project", &root_node));
+    errors.extend(analyzer.analyze_pass1("project", &root_node));
     errors.extend(Analyzer::analyze_post_pass1());
     errors.extend(analyzer.analyze_pass2(&root_node, &mut context, Some(&mut ir)));
     errors.extend(Analyzer::analyze_post_pass2(&ir));

@@ -73,7 +73,6 @@ pub fn read_veryl_files(source_dir: &Path, output_dir: &Path) -> anyhow::Result<
     }
 
     crate::write_mod_file::write_mod_file(&modules, &output_dir)?;
-    crate::write_comp_hash_maps::write_comp_hash_maps(&modules, &output_dir)?;
 
     Ok(())
 }

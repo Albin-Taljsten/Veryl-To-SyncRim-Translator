@@ -1,3 +1,4 @@
-mod DataSelector;
+#[path = "TestBridge.rs"]
+mod test_bridge;
 
-pub use DataSelector::*;
+pub use test_bridge::*;

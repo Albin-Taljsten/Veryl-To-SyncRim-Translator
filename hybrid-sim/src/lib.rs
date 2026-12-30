@@ -4,13 +4,14 @@ pub mod veryl_loader;
 pub mod veryl_components;
 pub mod hybrid_simulator;
 pub mod veryl_metadata;
+pub mod generated_components;
 
 pub use signal_conversion::*;
 pub use veryl_bridge::*;
 pub use veryl_loader::*;
 pub use veryl_components::*;
 pub use veryl_metadata::*;
-
+pub use syncrim::common;
 
 
 
